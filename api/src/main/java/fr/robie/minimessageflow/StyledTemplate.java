@@ -1,5 +1,6 @@
 package fr.robie.minimessageflow;
 
+import fr.robie.minimessageflow.internal.RootStyle;
 import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.Style;
@@ -11,34 +12,32 @@ import java.util.List;
 import java.util.Objects;
 
 /**
- * A template whose renders get a style on their root, set over the root's own ({@link Template#style(Style)}). While
+ * A template whose renders get a style on their root, set over the root's own ({@link Template#style(Style)}) or
+ * under it ({@link Template#defaultStyle(Style)}). While
  * the template gives the same component as before (values unchanged, {@link Values#rememberRenders}), the same styled
  * component is given back, so a caller still tells nothing changed with {@code ==}. Immutable but for that memory.
  */
 final class StyledTemplate implements Template {
 
     private final Template template;
-    private final Style style;
+    private final RootStyle style;
     private final @Nullable Component fixed;
     /**
      * The last render and its styled copy, for renders without values that remember: shared by every viewer.
      */
     private volatile Styled last;
 
-    private StyledTemplate(@NotNull Template template, @NotNull Style style) {
+    private StyledTemplate(@NotNull Template template, @NotNull RootStyle style) {
         this.template = template;
         this.style = style;
         this.fixed = template.isStatic() ? this.apply(template.render()) : null;
     }
 
-    static @NotNull Template of(@NotNull Template template, @NotNull Style style) {
+    static @NotNull Template of(@NotNull Template template, @NotNull RootStyle style) {
         Objects.requireNonNull(template, "template cannot be null");
         Objects.requireNonNull(style, "style cannot be null");
         if (style.isEmpty()) {
             return template;
-        }
-        if (template instanceof StyledTemplate styled) {
-            return new StyledTemplate(styled.template, styled.style.merge(style));
         }
         return new StyledTemplate(template, style);
     }
@@ -90,7 +89,12 @@ final class StyledTemplate implements Template {
 
     @Override
     public @NotNull Template style(@NotNull Style style) {
-        return of(this, style);
+        return of(this.template, this.style.withOver(style));
+    }
+
+    @Override
+    public @NotNull Template defaultStyle(@NotNull Style style) {
+        return of(this.template, this.style.withUnder(style));
     }
 
     private @NotNull List<Component> styledLines(@NotNull List<Component> lines, @Nullable Values values) {
@@ -121,7 +125,7 @@ final class StyledTemplate implements Template {
     }
 
     private @NotNull Component apply(@NotNull Component rendered) {
-        return rendered.style(rendered.style().merge(this.style));
+        return this.style.apply(rendered);
     }
 
     @Override

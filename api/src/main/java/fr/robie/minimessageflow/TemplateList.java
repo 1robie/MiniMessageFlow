@@ -40,7 +40,7 @@ public final class TemplateList {
     }
 
     /**
-     * These lines, each rendered with a style on its root ({@link Template#style}): an item's lore not in italic.
+     * These lines, each rendered with a style on its root ({@link Template#style}): lines always in a font.
      *
      * @param style the style set on the root of each line
      * @return the styled lines
@@ -50,6 +50,22 @@ public final class TemplateList {
         List<Template> styled = new ArrayList<>(this.templates.size());
         for (Template template : this.templates) {
             styled.add(template.style(style));
+        }
+        return of(styled);
+    }
+
+    /**
+     * These lines, each rendered with a style on its root where its text sets none ({@link Template#defaultStyle}): an
+     * item's lore not in italic unless a line asks for it.
+     *
+     * @param style the style of what the text of each line leaves unset
+     * @return the styled lines
+     */
+    public @NotNull TemplateList defaultStyle(@NotNull net.kyori.adventure.text.format.Style style) {
+        Objects.requireNonNull(style, "style cannot be null");
+        List<Template> styled = new ArrayList<>(this.templates.size());
+        for (Template template : this.templates) {
+            styled.add(template.defaultStyle(style));
         }
         return of(styled);
     }

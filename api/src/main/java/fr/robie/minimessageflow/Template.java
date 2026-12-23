@@ -1,5 +1,6 @@
 package fr.robie.minimessageflow;
 
+import fr.robie.minimessageflow.internal.RootStyle;
 import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.serializer.plain.PlainTextComponentSerializer;
@@ -137,9 +138,8 @@ public interface Template {
     }
 
     /**
-     * This template, its renders getting a style on their root, set over what the root has: an item's name or lore
-     * that must not be italic ({@code Style.style(TextDecoration.ITALIC.withState(false))}), a line always in a
-     * font. The text inside keeps its own styles, which win over the root's as usual. While this template gives the
+     * This template, its renders getting a style on their root, set over what the root has: a line always in a font.
+     * For a style the text can change, such as an item's name not italic by default, see {@link #defaultStyle}. The text inside keeps its own styles, which win over the root's as usual. While this template gives the
      * same render as before ({@link Values#rememberRenders}), the styled one is the same instance too. With
      * {@link #renderLines}, each line gets the style.
      *
@@ -147,6 +147,19 @@ public interface Template {
      * @return the styled template, or this one when the style is empty
      */
     default @NotNull Template style(@NotNull net.kyori.adventure.text.format.Style style) {
-        return StyledTemplate.of(this, style);
+        return StyledTemplate.of(this, RootStyle.NONE.withOver(style));
+    }
+
+    /**
+     * This template, its renders getting a style on their root where the text sets none itself: an item's name or lore
+     * not italic unless its text asks for italic ({@code Style.style(TextDecoration.ITALIC.withState(false))}). Unlike
+     * {@link #style}, a text wholly in italic stays so. A style given with {@link #style} wins over it, in any order.
+     * The rest is as for {@link #style}: same instance while the render is the same, each line of {@link #renderLines}.
+     *
+     * @param style the style of what the text leaves unset
+     * @return the styled template, or this one when the style is empty
+     */
+    default @NotNull Template defaultStyle(@NotNull net.kyori.adventure.text.format.Style style) {
+        return StyledTemplate.of(this, RootStyle.NONE.withUnder(style));
     }
 }

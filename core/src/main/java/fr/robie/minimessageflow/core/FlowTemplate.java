@@ -3,6 +3,7 @@ package fr.robie.minimessageflow.core;
 import fr.robie.minimessageflow.Placeholder;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.Values;
+import fr.robie.minimessageflow.internal.RootStyle;
 import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.Component;
 import net.kyori.adventure.text.format.Style;
@@ -18,7 +19,7 @@ import java.util.List;
  * change, its source resets it and its next use compiles the message again. A render reads its compiled body and
  * renders it; it never asks whether something changed.
  * <p>
- * A style ({@link #style(Style)}) is part of the body: compiled again with it, a static message styled once.
+ * A style ({@link #style(Style)}, {@link #defaultStyle(Style)}) is part of the body: compiled again with it, a static message styled once.
  * <p>
  * Internal: not part of the public API.
  */
@@ -27,7 +28,7 @@ public final class FlowTemplate implements Template, EngineSource.Followed {
 
     private final EngineSource source;
     private final String message;
-    private final @Nullable Style style;
+    private final @NotNull RootStyle style;
     /**
      * The message compiled by the engine it names; null after a change, until the next use.
      */
@@ -39,10 +40,10 @@ public final class FlowTemplate implements Template, EngineSource.Followed {
     private volatile @Nullable CompiledTemplate compiledBody;
 
     public FlowTemplate(@NotNull EngineSource source, @NotNull String message) {
-        this(source, message, null);
+        this(source, message, RootStyle.NONE);
     }
 
-    private FlowTemplate(@NotNull EngineSource source, @NotNull String message, @Nullable Style style) {
+    private FlowTemplate(@NotNull EngineSource source, @NotNull String message, @NotNull RootStyle style) {
         this.source = source;
         this.message = message;
         this.style = style;
@@ -146,13 +147,13 @@ public final class FlowTemplate implements Template, EngineSource.Followed {
      * With a style, each line of several gets it on its root, as the render's root has it.
      */
     private @NotNull List<Component> styledLines(@NotNull List<Component> lines) {
-        Style style = this.style;
-        if (style == null || lines.size() < 2) {
+        RootStyle style = this.style;
+        if (style.isEmpty() || lines.size() < 2) {
             return lines;
         }
         List<Component> styled = new ArrayList<>(lines.size());
         for (Component line : lines) {
-            styled.add(line.style(line.style().merge(style)));
+            styled.add(style.apply(line));
         }
         return styled;
     }
@@ -162,7 +163,15 @@ public final class FlowTemplate implements Template, EngineSource.Followed {
         if (style.isEmpty()) {
             return this;
         }
-        return new FlowTemplate(this.source, this.message, this.style == null ? style : this.style.merge(style));
+        return new FlowTemplate(this.source, this.message, this.style.withOver(style));
+    }
+
+    @Override
+    public @NotNull Template defaultStyle(@NotNull Style style) {
+        if (style.isEmpty()) {
+            return this;
+        }
+        return new FlowTemplate(this.source, this.message, this.style.withUnder(style));
     }
 
     @Override

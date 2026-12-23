@@ -3,9 +3,9 @@ package fr.robie.minimessageflow.core;
 import fr.robie.minimessageflow.Placeholder;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.Values;
+import fr.robie.minimessageflow.internal.RootStyle;
 import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.Style;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -26,20 +26,20 @@ final class NestedTemplate implements Template {
     /**
      * The style set on the root of each render, or null: set before the template is given out.
      */
-    private @Nullable Style style;
+    private @Nullable RootStyle style;
 
     NestedTemplate(@NotNull Engine engine, @NotNull String source) {
         this.engine = engine;
         this.source = source;
     }
 
-    void applyStyle(@NotNull Style style) {
+    void applyStyle(@NotNull RootStyle style) {
         this.style = style;
     }
 
     private @NotNull Component styled(@NotNull Component rendered) {
-        Style style = this.style;
-        return style == null ? rendered : CompiledTemplate.styled(rendered, style);
+        RootStyle style = this.style;
+        return style == null ? rendered : style.apply(rendered);
     }
 
     @Override

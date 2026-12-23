@@ -3,9 +3,9 @@ package fr.robie.minimessageflow.core;
 import fr.robie.minimessageflow.Placeholder;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.Values;
+import fr.robie.minimessageflow.internal.RootStyle;
 import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.Style;
 import org.jetbrains.annotations.ApiStatus;
 import org.jetbrains.annotations.NotNull;
 import org.jetbrains.annotations.Nullable;
@@ -78,7 +78,7 @@ final class CompiledTemplate implements Template {
      * The style set on the root of each render, or null: set by {@link #applyStyle} before the template is given
      * out, then never changed.
      */
-    private @Nullable Style style;
+    private @Nullable RootStyle style;
     private final Kind kind;
     private final List<String> placeholders;
     private final ConcurrentHashMap<SlotSet, Engine.Form> variants = new ConcurrentHashMap<>();
@@ -165,15 +165,11 @@ final class CompiledTemplate implements Template {
      * Sets the style on the root of each render, before this template is given out (published by the volatile
      * field of the template that keeps it).
      */
-    void applyStyle(@NotNull Style style) {
+    void applyStyle(@NotNull RootStyle style) {
         this.style = style;
         if (this.fixed != null) {
-            this.fixed = styled(this.fixed, style);
+            this.fixed = style.apply(this.fixed);
         }
-    }
-
-    static @NotNull Component styled(@NotNull Component rendered, @NotNull Style style) {
-        return rendered.style(rendered.style().merge(style));
     }
 
     private static int firstSlot(@NotNull Engine.Slots slots, @NotNull String key) {
@@ -325,7 +321,7 @@ final class CompiledTemplate implements Template {
         Component rendered = this.build(values, unclaimed, inline);
         if (this.style != null) {
             // Here, not in build: build stays small enough for the JIT to inline it into this render.
-            rendered = styled(rendered, this.style);
+            rendered = this.style.apply(rendered);
         }
         if (own) {
             // The values' own memory, read by one thread: every render is kept.

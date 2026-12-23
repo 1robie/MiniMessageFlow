@@ -8,12 +8,12 @@ import fr.robie.minimessageflow.Resolver;
 import fr.robie.minimessageflow.Template;
 import fr.robie.minimessageflow.ValueKeys;
 import fr.robie.minimessageflow.Values;
+import fr.robie.minimessageflow.internal.RootStyle;
 import fr.robie.minimessageflow.cache.Cache;
 import fr.robie.minimessageflow.cache.CacheFactory;
 import fr.robie.minimessageflow.internal.PlaceholderScanner;
 import net.kyori.adventure.pointer.Pointered;
 import net.kyori.adventure.text.Component;
-import net.kyori.adventure.text.format.Style;
 import net.kyori.adventure.text.TextComponent;
 import net.kyori.adventure.text.minimessage.Context;
 import net.kyori.adventure.text.minimessage.MiniMessage;
@@ -217,11 +217,11 @@ public final class Engine {
     // --- compiling ----------------------------------------------------------------------------------------------
 
     /**
-     * Compiles a message whose renders get a style on their root ({@code Template.style}), or none.
+     * Compiles a message whose renders get a style on their root ({@code Template.style}, {@code Template.defaultStyle}).
      */
-    public @NotNull Template compile(@NotNull String source, @Nullable Style style) {
+    public @NotNull Template compile(@NotNull String source, @NotNull RootStyle style) {
         Template template = this.compile(source);
-        if (style != null && !style.isEmpty()) {
+        if (!style.isEmpty()) {
             switch (template) {
                 case CompiledTemplate compiled -> compiled.applyStyle(style);
                 case NestedTemplate nested -> nested.applyStyle(style);

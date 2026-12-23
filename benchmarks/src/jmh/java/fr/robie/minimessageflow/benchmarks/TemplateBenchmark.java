@@ -144,6 +144,8 @@ public class TemplateBenchmark {
 
     private final Template styled = this.flow.compile("<gray>[%server%] <white>%name%")
             .style(Style.style(TextDecoration.ITALIC.withState(false)));
+    private final Template defaultStyled = this.flow.compile("<gray>[%server%] <white>%name%")
+            .defaultStyle(Style.style(TextDecoration.ITALIC.withState(false)));
 
     /**
      * An item's line: its root not italic, the style compiled in the template.
@@ -151,6 +153,14 @@ public class TemplateBenchmark {
     @Benchmark
     public Component styledRender() {
         return this.styled.render(this.name);
+    }
+
+    /**
+     * The same as a default the text overrides ({@code defaultStyle}).
+     */
+    @Benchmark
+    public Component defaultStyledRender() {
+        return this.defaultStyled.render(this.name);
     }
 
     @Benchmark

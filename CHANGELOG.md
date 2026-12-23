@@ -1,5 +1,12 @@
 # Changelog
 
+## 1.6.0
+
+- `Template.defaultStyle(Style)` and `TemplateList.defaultStyle(Style)`: as `style(Style)`, but under the text's own
+  style instead of over it: an item's name and lore not italic unless the text asks for italic. With `style`, a text
+  wholly in italic (`&oText`) lost it, since its italic is on the root. Checked on each render, so a placeholder with
+  an empty value or an italic one is right too. `style` wins over `defaultStyle`, whatever the order.
+
 ## 1.5.1
 
 - `instance.recompile()`: compiles every template of the instance again on its next render and starts the `format`

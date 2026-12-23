@@ -5,7 +5,7 @@ colour codes (`&c`, `§c`, `&#rrggbb`, `#rrggbb`) and placeholders written `%nam
 once and renders it in nanoseconds. It runs on Adventure 4.17 (Paper 1.20.6) to 5.x (Minecraft 26), and has no
 dependency besides Adventure.
 
-It is the formatting engine of MessageFlow 1.2, tested on Paper 1.20.6, 1.21 and 26. Version 1.5.1
+It is the formatting engine of MessageFlow 1.2, tested on Paper 1.20.6, 1.21 and 26. Version 1.6.0
 ([changelog](CHANGELOG.md)).
 
 ## Install
@@ -20,9 +20,9 @@ repositories {
     maven("https://jitpack.io")
 }
 dependencies {
-    implementation("com.github.1robie.MiniMessageFlow:MiniMessageFlow:1.5.1")
+    implementation("com.github.1robie.MiniMessageFlow:MiniMessageFlow:1.6.0")
     // or, on Paper:
-    // implementation("com.github.1robie.MiniMessageFlow:paper-minimessageflow:1.5.1")
+    // implementation("com.github.1robie.MiniMessageFlow:paper-minimessageflow:1.6.0")
 }
 // Shade it into your plugin and relocate it (shadow plugin):
 tasks.shadowJar {
@@ -40,7 +40,7 @@ tasks.shadowJar {
 <dependency>
     <groupId>com.github.1robie.MiniMessageFlow</groupId>
     <artifactId>MiniMessageFlow</artifactId> <!-- or paper-minimessageflow -->
-    <version>1.5.1</version>
+    <version>1.6.0</version>
 </dependency>
 <!-- maven-shade-plugin: <relocation><pattern>fr.robie.minimessageflow</pattern>
      <shadedPattern>your.plugin.libs.minimessageflow</shadedPattern></relocation> -->
@@ -338,7 +338,7 @@ same within 1 ns):
 | `<selector>`, `<score>` + 2 placeholders (MiniMessage, markers) | 12 ± 1 ns | 0 B | |
 | `<sprite>`, `<head:name>` + 2 placeholders: 5.2 native / 4.17 markers | 12 ± 1 / 44 ± 1 ns | 0 / 160 B | |
 | a global placeholder (resolver text) | 19 ± 1 ns | 0 B | |
-| the same, `style(...)` on its root (an item's line not italic) | 21 ± 1 ns | 0 B | |
+| the same, `style(...)` or `defaultStyle(...)` on its root (an item's line not italic) | 21 ± 1 ns | 0 B | |
 | a value in a click argument / hover's text / translation argument | 12 / 16 / 20 ± 1 ns | 0 B | |
 | gradient over a value | 6.4 ± 0.1 ns | 0 B | |
 
